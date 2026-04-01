@@ -11,7 +11,7 @@ connectDB();
 
 // ── Middleware ────────────────────────────────────────────────────────────────
 app.use(cors({
-  origin: "https://eritunes-kkby.onrender.com"
+  origin: "https://eritunes-w62t.onrender.com"
 }));
 app.use(express.json({ limit: '50mb' }));        // large payloads for base64 audio/images
 app.use(express.urlencoded({ extended: true, limit: '50mb' }));
