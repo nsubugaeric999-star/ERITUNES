@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EriTunes</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- AUTH -->
+<div id="authWrap">
+  <div style="width:100%;max-width:400px;">
+    <div id="loginCard" class="auth-card">
+      <div class="auth-logo">🎵 ERITUNES</div>
+      <p class="auth-sub">Your sound, your stage.</p>
+      <div id="loginErr" class="err-box"></div>
+      <label class="field-label">Username</label>
+      <input id="liUser" class="field" placeholder="Enter username" onkeydown="if(event.key==='Enter')doLogin()">
+      <label class="field-label">Password</label>
+      <input id="liPass" class="field" type="password" placeholder="Enter password" onkeydown="if(event.key==='Enter')doLogin()">
+      <button class="btn btn-primary btn-w" onclick="doLogin()" style="margin-top:6px;">Log In</button>
+      <div class="auth-divider">or</div>
+      <p style="text-align:center;font-size:13px;color:var(--text3);">
+        Don't have an account?
+        <span onclick="goSignup()" style="color:var(--text);cursor:pointer;font-weight:600;text-decoration:underline;">Sign up for EriTunes</span>
+      </p>
+    </div>
+    <div id="su1" class="auth-card hidden">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;">
+        <button class="btn btn-ghost btn-sm" onclick="goLogin()">← Back</button>
+        <div><p style="font-family:'Syne',sans-serif;font-weight:700;font-size:16px;margin:0;">Create your account</p><p style="font-size:12px;color:var(--text3);">Step 1 of 3</p></div>
+      </div>
+      <div class="dots"><div class="dot on"></div><div class="dot"></div><div class="dot"></div></div>
+      <div id="su1Err" class="err-box"></div>
+      <label class="field-label">Username</label>
+      <input id="suUser" class="field" placeholder="Your username" onkeydown="if(event.key==='Enter')su1Next()">
+      <label class="field-label">Password</label>
+      <input id="suPass" class="field" type="password" placeholder="Create a password" onkeydown="if(event.key==='Enter')su1Next()">
+      <label class="field-label">Invite Code <span style="color:var(--text3);font-weight:400;">(optional — enter if you have one)</span></label>
+      <div style="position:relative;">
+        <input id="suInvite" class="field" placeholder="e.g. SONIC-A1B2C3" style="text-transform:uppercase;letter-spacing:1px;" oninput="this.value=this.value.toUpperCase()">
+        <span id="inviteCheckIcon" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:16px;display:none;"></span>
+      </div>
+      <div id="inviteInfo" style="font-size:12px;color:var(--green);margin:-8px 0 12px;display:none;"></div>
+      <button class="btn btn-primary btn-w" onclick="su1Next()" style="margin-top:4px;">Next →</button>
+    </div>
+    <div id="su2" class="auth-card hidden">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;">
+        <button class="btn btn-ghost btn-sm" onclick="goStep(1)">← Back</button>
+        <div><p style="font-family:'Syne',sans-serif;font-weight:700;font-size:16px;margin:0;">Tell us about you</p><p style="font-size:12px;color:var(--text3);">Step 2 of 3</p></div>
+      </div>
+      <div class="dots"><div class="dot"></div><div class="dot on"></div><div class="dot"></div></div>
+      <div class="av-pick" id="avPick" onclick="document.getElementById('avFile').click()">
+        <span id="avInit">?</span><div class="av-ov">📷</div>
+      </div>
+      <p style="font-size:11px;color:var(--text3);text-align:center;margin-bottom:16px;">Tap to upload profile photo</p>
+      <input type="file" id="avFile" accept="image/*" style="display:none" onchange="pickAvatar(this)">
+      <label class="field-label">Display Name</label>
+      <input id="suName" class="field" placeholder="Your name (optional)">
+      <label class="field-label">Location</label>
+      <input id="suLoc" class="field" placeholder="City, Country">
+      <label class="field-label">Bio</label>
+      <textarea id="suBio" class="field" placeholder="Tell people about yourself..."></textarea>
+      <label class="field-label">Website / Link</label>
+      <input id="suWeb" class="field" placeholder="https://...">
+      <button class="btn btn-primary btn-w" onclick="su2Next()">Next →</button>
+    </div>
+    <div id="su3" class="auth-card hidden" style="text-align:center;">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;">
+        <button class="btn btn-ghost btn-sm" onclick="goStep(2)">← Back</button>
+        <div><p style="font-family:'Syne',sans-serif;font-weight:700;font-size:16px;margin:0;">Verify your email</p><p style="font-size:12px;color:var(--text3);">Step 3 of 3</p></div>
+      </div>
+      <div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot on"></div></div>
+      <p style="font-size:13px;color:var(--text3);margin-bottom:14px;">Enter the code shown below to confirm your identity:</p>
+      <div id="codeDisplay" style="font-size:28px;font-weight:700;letter-spacing:8px;color:var(--green);background:rgba(29,185,84,.08);border:1px solid rgba(29,185,84,.2);border-radius:12px;padding:14px;margin-bottom:18px;"></div>
+      <div id="su3Err" class="err-box" style="text-align:left;"></div>
+      <div class="code-row">
+        <input class="code-box" maxlength="1" oninput="codeStep(this,0)" id="c0">
+        <input class="code-box" maxlength="1" oninput="codeStep(this,1)" id="c1">
+        <input class="code-box" maxlength="1" oninput="codeStep(this,2)" id="c2">
+        <input class="code-box" maxlength="1" oninput="codeStep(this,3)" id="c3">
+        <input class="code-box" maxlength="1" oninput="codeStep(this,4)" id="c4">
+        <input class="code-box" maxlength="1" oninput="codeStep(this,5)" id="c5">
+      </div>
+      <button class="btn btn-primary btn-w" onclick="finishSignup()">Create Account ✓</button>
+    </div>
+    <div id="pendingCard" class="auth-card hidden" style="text-align:center;">
+      <div style="font-size:52px;margin-bottom:16px;">⏳</div>
+      <h2 style="font-family:'Syne',sans-serif;margin-bottom:10px;">Account Pending</h2>
+      <p style="color:var(--text3);font-size:14px;line-height:1.7;margin-bottom:20px;">
+        Your account is <span style="color:var(--gold);font-weight:600;">awaiting admin approval</span>.<br>You'll be able to log in once approved.
+      </p>
+      <div style="background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.2);border-radius:12px;padding:14px;margin-bottom:20px;font-size:13px;color:#fbbf24;">
+        💡 Ask admin <strong>@Ericfx</strong> to approve your account.
+      </div>
+      <button class="btn btn-ghost btn-w" onclick="goLogin()">← Back to Login</button>
+    </div>
+  </div>
+</div>
+
+<!-- HAMBURGER -->
+<button class="hbg hidden" id="hbgBtn"><span></span><span></span><span></span></button>
+<div class="overlay" id="overlay"></div>
+
+<!-- SIDEBAR NAV -->
+<nav id="sideNav" class="hidden">
+  <div class="nav-top">
+    <div class="logo">🎵 EriTunes</div>
+    <div class="nav-group">
+      <div class="nav-btn on" onclick="pg('feed',this)"><span class="nav-icon">🏠</span> Home</div>
+      <div class="nav-btn" onclick="pg('search',this)"><span class="nav-icon">🔍</span> Search</div>
+      <div class="nav-btn" onclick="pg('charts',this)"><span class="nav-icon">🏆</span> Top Charts</div>
+    </div>
+  </div>
+
+  <div class="my-library-wrap">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div class="nav-sec" style="margin:0;">YOUR LIBRARY</div>
+      <button class="btn btn-ghost btn-sm" onclick="openCreatePlaylist()" style="font-size:18px;padding:4px 8px;border-radius:50%;" title="New Playlist">＋</button>
+    </div>
+    <div id="navPlaylists"></div>
+    <div class="nav-btn" onclick="pg('people',this)"><span class="nav-icon">👥</span> Find People</div>
+    <div class="nav-btn" onclick="pg('dms',this)"><span class="nav-icon">💬</span> Messages <span class="nbadge" id="unreadBadge" style="display:none;background:var(--red);color:#fff;"></span></div>
+    <div class="nav-btn" id="navArtistDash" style="display:none;" onclick="pg('artistDash',this)"><span class="nav-icon">📊</span> Dashboard</div>
+    <div class="nav-btn" id="navCreatorBtn" onclick="pg('artistReq',this)"><span class="nav-icon">🎤</span> Creator Program</div>
+  </div>
+
+  <div id="adminNav" class="hidden">
+    <div class="nav-sec">ADMIN TOOLS</div>
+    <div class="nav-group">
+      <div class="nav-btn" onclick="pg('adminUpload',this)" style="color:var(--green)"><span class="nav-icon">⬆️</span> Upload Track</div>
+      <div class="nav-btn" onclick="pg('adminArtists',this)" style="color:var(--blue)"><span class="nav-icon">🎨</span> Artist Mgmt</div>
+      <div class="nav-btn" onclick="pg('adminUsers',this)" style="color:#f97316"><span class="nav-icon">👥</span> User Manager</div>
+      <div class="nav-btn" onclick="pg('adminApprovals',this)" style="color:var(--gold)"><span class="nav-icon">🔔</span> Approvals <span class="nbadge" id="appBadge"></span></div>
+      <div class="nav-btn" onclick="pg('adminSongs',this)" style="color:#f43f5e"><span class="nav-icon">🎵</span> Song Manager</div>
+      <div class="nav-btn" onclick="pg('adminInvites',this)"  style="color:#9b59ff"><span class="nav-icon">🎟️</span> Invite Codes</div>
+      <div class="nav-btn" onclick="pg('adminVisitors',this)" style="color:var(--blue)"><span class="nav-icon">👁️</span> Visitors</div>
+      <div class="nav-btn" onclick="pg('adminReports',this)"  style="color:var(--red)"><span class="nav-icon">⚠️</span> Reports <span class="nbadge" id="reportsBadge" style="background:var(--red);color:#fff;"></span></div>
+    </div>
+  </div>
+
+  <div class="nav-logout" onclick="doLogout()">🚪 Log Out</div>
+</nav>
+
+<!-- MAIN APP -->
+<main id="appMain" class="hidden">
+  <!-- GLOBAL BACK BAR — shown for sub-pages -->
+  <div id="globalBackBar" style="display:none;position:sticky;top:0;z-index:200;
+    padding:12px 20px 0;background:linear-gradient(180deg,var(--bg) 80%,transparent);
+    pointer-events:none;">
+    <button class="bbtn" id="globalBackBtn" onclick="goBack()"
+      style="pointer-events:all;">‹ Back</button>
+  </div>
+
+  <!-- BACK BTN — appears in page-header for sub-pages -->
+
+  <!-- HOME / FEED -->
+  <section id="feed">
+    <div class="page-header">
+      <h1 id="feedGreeting">Good evening 👋</h1>
+    </div>
+    <div class="page-content">
+      <div id="recentSection" class="hidden">
+        <div class="section-header"><h3>Recently Played</h3></div>
+        <div id="recentList" class="cards-grid"></div>
+      </div>
+      <div class="section-header" style="margin-top:24px;">
+        <h3>Recommended For You</h3>
+        <span class="rec-badge">AI PICKS</span>
+      </div>
+      <div id="recList" class="cards-grid"></div>
+      <div class="section-header" style="margin-top:28px;"><h3>All Songs</h3></div>
+      <div id="songsList"></div>
+    </div>
+  </section>
+
+  <!-- SEARCH -->
+  <section id="search" class="hidden">
+    <div class="page-header"><h1>Search</h1></div>
+    <div class="page-content">
+      <div class="search-bar-wrap" style="max-width:480px;margin-bottom:28px;">
+        <span class="search-icon">🔍</span>
+        <input id="searchInput" class="search-bar" placeholder="Artists, songs, playlists..." oninput="runSearch()" autocomplete="off">
+      </div>
+      <div id="searchResults">
+        <p style="font-size:16px;font-weight:600;margin-bottom:16px;">Browse all</p>
+        <div id="genreGrid" class="genre-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOP CHARTS -->
+  <section id="charts" class="hidden">
+    <div class="page-header"><h1>🏆 Top 10 Charts</h1></div>
+    <div class="page-content"><div id="chartsList"></div></div>
+  </section>
+
+  <!-- MY PROFILE -->
+  <section id="profile" class="hidden">
+    <div id="myProfileBox"></div>
+  </section>
+
+  <!-- PEOPLE -->
+  <section id="people" class="hidden">
+    <div class="page-header">
+      <h1>Find People</h1>
+    </div>
+    <div class="page-content">
+      <div class="search-bar-wrap" style="max-width:320px;margin-bottom:20px;">
+        <span class="search-icon">🔍</span>
+        <input id="peopleQ" class="search-bar" placeholder="Search users..." oninput="renderPeople()" autocomplete="off">
+      </div>
+      <div id="usersGrid" class="ugrid"></div>
+    </div>
+  </section>
+
+  <!-- DMs -->
+  <section id="dms" class="hidden" style="height:100%;display:flex;flex-direction:column;">
+    <div class="page-header" style="flex-shrink:0;"><h1>Messages</h1></div>
+    <div class="page-content" style="flex:1;overflow:hidden;padding-bottom:0;">
+      <div class="dm-layout">
+
+        <!-- Sidebar -->
+        <div class="dm-sidebar">
+          <div class="dm-sidebar-header">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <div class="dm-sidebar-title" style="margin:0;">Chats</div>
+            <button class="btn btn-ghost btn-sm" onclick="pg('msgRequests')" style="font-size:12px;padding:5px 10px;" title="Message requests">Requests</button>
+          </div>
+            <div class="dm-sidebar-search">
+              <span class="si">🔍</span>
+              <input id="dmSearchInput" placeholder="Search conversations..." oninput="filterDMSidebar(this.value)">
+            </div>
+          </div>
+          <div class="dm-convo-list" id="dmConvos"></div>
+        </div>
+
+        <!-- Chat area (swapped dynamically) -->
+        <div class="dm-chat-area" id="dmChatArea">
+          <div class="dm-empty">
+            <div class="dm-empty-icon">💬</div>
+            <div class="dm-empty-title">Your messages</div>
+            <div class="dm-empty-sub">Select a conversation on the left, or go to someone\'s profile and tap Message.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- PLAYLISTS LIST -->
+  <section id="playlists" class="hidden">
+    <div class="page-header"><h1>Your Library</h1></div>
+    <div class="page-content">
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px;align-items:center;">
+        <button class="btn btn-primary btn-sm" onclick="openCreatePlaylist()">＋ New Playlist</button>
+        <button class="btn btn-ghost btn-sm" onclick="openLikedSongs()">❤️ Liked Songs</button>
+      </div>
+      <div id="playlistsGrid" class="cards-grid"></div>
+    </div>
+  </section>
+
+  <!-- PLAYLIST DETAIL -->
+  <section id="playlistDetail" class="hidden">
+    <div id="playlistDetailContent"></div>
+  </section>
+
+  <!-- ARTIST DASHBOARD -->
+  <section id="artistDash" class="hidden">
+    <div class="page-header"><h1>📊 My Dashboard</h1></div>
+    <div class="page-content"><div id="artistDashContent"></div></div>
+  </section>
+
+  <!-- CREATOR PROGRAM -->
+  <section id="artistReq" class="hidden">
+    <div class="page-header"><h1>Creator Program</h1></div>
+    <div class="page-content">
+      <div class="gp" style="max-width:540px;">
+        <div style="font-size:48px;margin-bottom:16px;">🎤</div>
+        <h2 style="margin-bottom:10px;">Become a Creator</h2>
+        <p style="color:var(--text3);line-height:1.7;margin-bottom:22px;">Get a verified badge, appear on artist pages, and have your music featured on the platform. Apply for artist status below.</p>
+        <button class="btn btn-primary" onclick="applyArtist()">Apply for Artist Badge</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADMIN: UPLOAD -->
+  <section id="adminUpload" class="hidden">
+    <div class="page-header"><h1>Upload Track</h1></div>
+    <div class="page-content">
+      <div class="gp" style="max-width:520px;">
+        <div style="display:flex;gap:8px;background:var(--bg);padding:5px;border-radius:500px;margin-bottom:20px;border:1px solid var(--gborder);">
+          <button class="btn btn-ghost btn-sm" id="tglUrl" onclick="setMode('url')" style="flex:1;border-radius:500px;background:var(--bg3);color:var(--text);">🔗 URL Link</button>
+          <button class="btn btn-ghost btn-sm" id="tglFile" onclick="setMode('file')" style="flex:1;border-radius:500px;color:var(--text3);">📁 Local File</button>
+        </div>
+        <label class="field-label">Track Name *</label>
+        <input id="songTitle" class="inp" placeholder="Enter track title">
+        <label class="field-label">Genre</label>
+        <input id="songGenre" class="inp" placeholder="e.g. Afrobeat, Pop, Hip-Hop">
+        <label class="field-label">Cover Image <span style="color:var(--text3);font-weight:400;">(optional — shows in player)</span></label>
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">
+          <div id="coverPreview" onclick="document.getElementById('coverFile').click()"
+            style="width:80px;height:80px;border-radius:10px;background:linear-gradient(135deg,#1a2a1a,#0d1a2a);
+            display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer;
+            overflow:hidden;flex-shrink:0;border:1px solid var(--gborder);position:relative;">
+            💿
+            <div style="position:absolute;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;opacity:0;transition:.2s;font-size:18px;" id="coverPreviewOv">📷</div>
+          </div>
+          <div>
+            <button class="btn btn-ghost btn-sm" onclick="document.getElementById('coverFile').click()" style="display:block;margin-bottom:8px;">📁 Upload Cover</button>
+            <button class="btn btn-danger btn-sm" id="removeCoverBtn" onclick="removeCoverImage()" style="display:none;">Remove</button>
+          </div>
+        </div>
+        <input type="file" id="coverFile" accept="image/*" style="display:none" onchange="handleCoverUpload(this)">
+        <input id="coverURL" class="inp" placeholder="Or paste a cover image URL…">
+        <div id="urlGroup">
+          <label class="field-label">Audio URL</label>
+          <input id="songURL" class="inp" placeholder="Direct MP3 link (https://...)">
+        </div>
+        <div id="fileGroup" class="hidden">
+          <label class="field-label">Audio File</label>
+          <input type="file" id="songFile" accept="audio/*" class="inp">
+        </div>
+        <label class="field-label">Artists * <span style="color:var(--text3);font-weight:400;">— select one or more for collaborations</span></label>
+        <div id="artistPickerWrap" style="background:var(--bg4);border:1px solid var(--gborder);border-radius:var(--radius);padding:12px;margin-bottom:8px;">
+          <div id="artistPickerSelected" style="display:flex;flex-wrap:wrap;gap:6px;min-height:28px;margin-bottom:8px;"></div>
+          <div style="position:relative;">
+            <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:14px;pointer-events:none;">🔍</span>
+            <input id="artistSearch" class="inp" placeholder="Search artists to add..."
+              style="padding-left:32px;margin:0;background:rgba(0,0,0,.3);"
+              oninput="filterArtistPicker(this.value)" autocomplete="off">
+          </div>
+          <div id="artistPickerList" style="margin-top:8px;max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;"></div>
+        </div>
+        <p style="font-size:12px;color:var(--text3);margin-bottom:18px;">Track will be published by Admin and credited to selected artists. For collabs, select multiple.</p>
+        <button class="btn btn-primary" onclick="uploadTrack()">🚀 Publish Track</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADMIN: ARTIST MGMT -->
+  <section id="adminArtists" class="hidden">
+    <div class="page-header"><h1>Artist Approvals</h1></div>
+    <div class="page-content"><div id="artistReqList" style="margin-top:8px;"></div></div>
+  </section>
+
+  <!-- ADMIN: USER MANAGER -->
+  <section id="adminUsers" class="hidden">
+    <div class="page-header"><h1>User Manager</h1></div>
+    <div class="page-content">
+      <p style="color:var(--text3);margin-bottom:18px;font-size:14px;">Grant or revoke verification and artist status.</p>
+      <div id="userManagerList"></div>
+    </div>
+  </section>
+
+  <!-- ADMIN: APPROVALS -->
+  <section id="adminApprovals" class="hidden">
+    <div class="page-header"><h1>Account Approvals</h1></div>
+    <div class="page-content">
+      <p style="color:var(--text3);margin-bottom:20px;font-size:14px;">New accounts waiting for approval before they can log in.</p>
+      <div id="approvalsList"></div>
+    </div>
+  </section>
+
+  <!-- ADMIN: SONG MANAGER -->
+  <section id="adminSongs" class="hidden">
+    <div class="page-header"><h1>🎵 Song Manager</h1></div>
+    <div class="page-content">
+      <p style="color:var(--text3);margin-bottom:18px;font-size:14px;">View and delete any track from the platform.</p>
+      <div id="songManagerList"></div>
+    </div>
+  </section>
+
+  <!-- ADMIN: INVITE CODES -->
+  <section id="adminInvites" class="hidden">
+    <div class="page-header"><h1>🎟️ Invite Codes</h1></div>
+    <div class="page-content">
+      <p style="color:var(--text3);margin-bottom:20px;font-size:14px;">
+        Generate invite codes to share with people. Track who used each code and when.
+      </p>
+
+      <!-- Generate new code panel -->
+      <div class="gp" style="max-width:500px;margin-bottom:24px;">
+        <h3 style="margin-bottom:16px;">Generate New Code</h3>
+        <label class="field-label">Note (optional — e.g. "for John Doe")</label>
+        <input id="inviteNote" class="inp" placeholder="Who is this for?">
+        <label class="field-label">Quantity</label>
+        <select id="inviteQty" class="inp" style="margin-bottom:16px;">
+          <option value="1">1 code</option>
+          <option value="3">3 codes</option>
+          <option value="5">5 codes</option>
+          <option value="10">10 codes</option>
+        </select>
+        <button class="btn btn-purple" onclick="generateInviteCodes()" style="border-radius:500px;">🎟️ Generate Codes</button>
+      </div>
+
+      <!-- Code list -->
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h3>All Invite Codes</h3>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <select id="inviteFilter" class="inp" style="margin:0;padding:8px 12px;font-size:13px;width:auto;" onchange="renderInviteManager()">
+            <option value="all">All codes</option>
+            <option value="active">Active only</option>
+            <option value="used">Used only</option>
+            <option value="inactive">Deactivated</option>
+          </select>
+        </div>
+      </div>
+      <div id="inviteCodeList"></div>
+    </div>
+  </section>
+
+  <!-- EDIT PROFILE PAGE -->
+  <section id="editProfile" class="hidden">
+    <div class="page-header">
+      <button class="bbtn" onclick="goBack()" style="margin:0;">‹ Back</button>
+      <h1 style="margin:0;">Edit Profile</h1>
+    </div>
+    <div class="page-content">
+      <div style="max-width:560px;">
+
+        <!-- Profile Picture -->
+        <div class="gp" style="margin-bottom:18px;">
+          <h3 style="margin-bottom:18px;">Profile Photo</h3>
+          <div style="display:flex;align-items:center;gap:22px;flex-wrap:wrap;">
+            <div style="position:relative;">
+              <div id="editAvCircle" onclick="document.getElementById('editAvFile').click()"
+                style="width:100px;height:100px;border-radius:50%;overflow:hidden;cursor:pointer;
+                background:linear-gradient(135deg,var(--green),var(--blue));
+                display:flex;align-items:center;justify-content:center;
+                font-size:36px;font-weight:800;color:#000;position:relative;border:3px solid var(--gborder);">
+                <span id="editAvInit" style="pointer-events:none;"></span>
+                <div style="position:absolute;inset:0;background:rgba(0,0,0,.5);
+                  display:flex;align-items:center;justify-content:center;
+                  opacity:0;transition:.2s;font-size:22px;" id="editAvOverlay">📷</div>
+              </div>
+            </div>
+            <div>
+              <p style="font-size:14px;color:var(--text);font-weight:600;margin-bottom:6px;">Change your profile picture</p>
+              <p style="font-size:13px;color:var(--text3);margin-bottom:14px;">JPG, PNG or GIF. Max size 5MB.</p>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button class="btn btn-ghost btn-sm" onclick="document.getElementById('editAvFile').click()">📁 Upload Photo</button>
+                <button class="btn btn-danger btn-sm" id="removePhotoBtn" onclick="removeProfilePhoto()" style="display:none;">Remove Photo</button>
+              </div>
+            </div>
+          </div>
+          <input type="file" id="editAvFile" accept="image/*" style="display:none" onchange="handleEditAvatar(this)">
+        </div>
+
+        <!-- Personal Info -->
+        <div class="gp" style="margin-bottom:18px;">
+          <h3 style="margin-bottom:18px;">Personal Information</h3>
+          <label class="field-label">Display Name</label>
+          <input id="eName" class="inp" placeholder="Your display name">
+          <label class="field-label">Username</label>
+          <input id="eUsername" class="inp" placeholder="Username" style="color:var(--text3);" readonly>
+          <p style="font-size:11px;color:var(--text3);margin-top:-10px;margin-bottom:14px;">Username cannot be changed.</p>
+          <label class="field-label">Location</label>
+          <input id="eLoc" class="inp" placeholder="City, Country">
+          <label class="field-label">Date of Birth</label>
+          <input id="eDob" class="inp" type="date" style="color-scheme:dark;">
+          <label class="field-label">Gender</label>
+          <select id="eGender" class="inp">
+            <option value="">Prefer not to say</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Non-binary">Non-binary</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <!-- About -->
+        <div class="gp" style="margin-bottom:18px;">
+          <h3 style="margin-bottom:18px;">About You</h3>
+          <label class="field-label">Bio</label>
+          <textarea id="eBio" class="inp" placeholder="Tell people about yourself..." rows="4"></textarea>
+          <label class="field-label">Website / Link</label>
+          <input id="eWeb" class="inp" placeholder="https://...">
+        </div>
+
+        <!-- Social Links -->
+        <div class="gp" style="margin-bottom:18px;">
+          <h3 style="margin-bottom:18px;">Social Links</h3>
+          <label class="field-label">Instagram</label>
+          <input id="eSocInsta" class="inp" placeholder="@username">
+          <label class="field-label">Twitter / X</label>
+          <input id="eSocTwitter" class="inp" placeholder="@username">
+          <label class="field-label">SoundCloud</label>
+          <input id="eSocSoundcloud" class="inp" placeholder="soundcloud.com/...">
+        </div>
+
+        <!-- Save -->
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="saveEdit()" style="flex:1;max-width:200px;">Save Changes ✓</button>
+          <button class="btn btn-ghost btn-sm" onclick="goBack()">Cancel</button>
+        </div>
+
+        <!-- Danger zone -->
+        <div class="gp" style="margin-top:28px;border-color:rgba(232,65,75,.25);background:rgba(232,65,75,.04);">
+          <h3 style="color:var(--red);margin-bottom:10px;">Danger Zone</h3>
+          <p style="font-size:13px;color:var(--text3);margin-bottom:14px;">These actions are permanent and cannot be undone.</p>
+          <button class="btn btn-danger btn-sm" onclick="confirmDeleteOwnAccount()">🗑 Delete My Account</button>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ADMIN: VISITORS -->
+  <section id="adminVisitors" class="hidden">
+    <div class="page-header"><h1>👁️ Site Visitors</h1></div>
+    <div class="page-content">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;">
+        <button class="btn btn-danger btn-sm" onclick="clearVisitors()">🗑 Clear Log</button>
+        <input id="visitorSearch" class="inp" placeholder="🔍 Filter by user or page…" style="max-width:260px;margin:0;padding:9px 12px;font-size:13px;" oninput="renderVisitors()">
+      </div>
+      <div id="visitorList"></div>
+    </div>
+  </section>
+
+  <!-- ADMIN: REPORTS -->
+  <section id="adminReports" class="hidden">
+    <div class="page-header"><h1>⚠️ User Reports</h1></div>
+    <div class="page-content"><div id="reportList"></div></div>
+  </section>
+
+  <!-- DMs: MESSAGE REQUESTS -->
+  <section id="msgRequests" class="hidden">
+    <div class="page-header">
+      <button class="bbtn" onclick="goBack()" style="margin:0;">‹ Back</button>
+      <h1 style="margin:0;">Message Requests</h1>
+    </div>
+    <div class="page-content"><div id="msgReqList"></div></div>
+  </section>
+
+  <!-- PUBLIC PROFILE -->
+  <section id="pubProfile" class="hidden">
+    <div id="pubProfileContent"></div>
+  </section>
+
+  <!-- SONG DETAIL -->
+  <section id="songDetail" class="hidden">
+    <div class="page-header"></div>
+    <div class="page-content"><div id="songDetailContent"></div></div>
+  </section>
+
+</main>
+
+<!-- PLAYER BAR -->
+<div id="playerBar" class="hidden">
+  <!-- Left: track info -->
+  <div class="player-left">
+    <div class="player-art" id="playerArt"><div class="disc-art spinning" id="playerDisc" style="width:100%;height:100%;border-radius:50%;"></div></div>
+    <div class="player-track-info">
+      <div class="player-title"  id="pTitle">Select a song</div>
+      <div class="player-artist" id="pArtist">—</div>
+    </div>
+    <button class="like-btn-player" id="pLikeBtn" onclick="likeCurrentSong()" title="Like">♡</button>
+  </div>
+
+  <!-- Center: controls + progress -->
+  <div class="player-center">
+    <div class="player-controls">
+      <button class="player-btn" id="shuffleBtn" onclick="toggleShuffle()" title="Shuffle">🔀</button>
+      <button class="player-btn" onclick="playPrev()" title="Previous">⏮</button>
+      <button id="playPauseBtn" onclick="togglePlay()">▶</button>
+      <button class="player-btn" onclick="playNext()" title="Next">⏭</button>
+      <button class="player-btn" id="repeatBtn" onclick="toggleRepeat()" title="Repeat">🔁</button>
+    </div>
+    <div class="progress-row">
+      <span class="prog-time" id="progCurrent">0:00</span>
+      <div class="progress-bar-wrap" id="progressBar" onclick="seekTo(event)">
+        <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+      </div>
+      <span class="prog-time" id="progTotal">0:00</span>
+    </div>
+  </div>
+
+  <!-- Right: volume -->
+  <div class="player-right">
+    <button class="player-btn" onclick="pg('songDetail_current')" title="Details">🎵</button>
+    <span style="font-size:16px;color:var(--text3);">🔊</span>
+    <input type="range" class="vol-slider" id="volSlider" min="0" max="1" step="0.01" value="1" oninput="setVolume(this.value)">
+  </div>
+</div>
+
+<!-- EDIT PROFILE PAGE (full-page section, not modal) -->
+
+<!-- CREATE PLAYLIST MODAL -->
+<div class="modal-bg" id="createPlaylistModal">
+  <div class="modal" style="max-width:380px;">
+    <button class="mc" onclick="closeCreatePlaylist()">×</button>
+    <h2 style="font-family:'Syne',sans-serif;margin-bottom:20px;">Create Playlist</h2>
+    <label class="field-label">Playlist Name</label>
+    <input id="plName" class="inp" placeholder="My Playlist #1">
+    <label class="field-label">Description (optional)</label>
+    <textarea id="plDesc" class="inp" placeholder="Give your playlist a description..."></textarea>
+    <button class="btn btn-primary btn-w" onclick="createPlaylist()">Create</button>
+  </div>
+</div>
+
+<!-- ADD TO PLAYLIST MODAL -->
+<div class="modal-bg" id="addToPlaylistModal">
+  <div class="modal" style="max-width:360px;">
+    <button class="mc" onclick="closeAddToPlaylist()">×</button>
+    <h2 style="font-family:'Syne',sans-serif;margin-bottom:18px;">Add to Playlist</h2>
+    <div id="addToPlaylistList"></div>
+  </div>
+</div>
+
+<audio id="audio"></audio>
+
+<!-- REPORT MODAL -->
+<div class="modal-bg" id="reportModal">
+  <div class="modal" style="max-width:400px;">
+    <button class="mc" onclick="closeReportModal()">×</button>
+    <h2 style="font-family:'Syne',sans-serif;margin-bottom:6px;">Report Account</h2>
+    <p id="reportTargetLabel" style="color:var(--text3);font-size:13px;margin-bottom:18px;"></p>
+    <label class="field-label">Reason *</label>
+    <select id="reportReason" class="inp">
+      <option value="">Select a reason…</option>
+      <option value="Spam">Spam</option>
+      <option value="Harassment">Harassment or bullying</option>
+      <option value="Hate Speech">Hate speech</option>
+      <option value="Fake Account">Fake or impersonation account</option>
+      <option value="Inappropriate Content">Inappropriate content</option>
+      <option value="Copyright">Copyright violation</option>
+      <option value="Other">Other</option>
+    </select>
+    <label class="field-label">Additional details (optional)</label>
+    <textarea id="reportDetail" class="inp" placeholder="Describe the issue…" rows="3"></textarea>
+    <button class="btn btn-primary btn-w" onclick="submitReport()">Submit Report</button>
+  </div>
+</div>
+
+<!-- Load order matters: state first (shared vars), then everything that depends on it -->
+<script src="js/state.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/player.js"></script>
+<script src="js/upload.js"></script>
+<script src="js/dms.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
